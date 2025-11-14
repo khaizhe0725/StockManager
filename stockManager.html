@@ -116,6 +116,20 @@
 <script>
     let products = {};
 
+    // Load products from localStorage on page load
+    window.onload = function() {
+        const stored = localStorage.getItem("products");
+        if (stored) {
+            products = JSON.parse(stored);
+        }
+        displayProducts();
+    }
+
+    // Save products to localStorage
+    function saveProducts() {
+        localStorage.setItem("products", JSON.stringify(products));
+    }
+
     function addProduct() {
         const name = document.getElementById("newProductName").value.trim();
         if (name === "") {
@@ -134,12 +148,14 @@
         };
 
         document.getElementById("newProductName").value = "";
+        saveProducts();
         displayProducts();
     }
 
     function deleteProduct(name) {
         if (confirm("Delete product '" + name + "'?")) {
             delete products[name];
+            saveProducts();
             displayProducts();
         }
     }
@@ -156,6 +172,7 @@
         products[name].stock += qty;
         products[name].logs.push("IN: +" + qty + " (" + new Date().toLocaleString() + ")");
         input.value = "";
+        saveProducts();
         displayProducts();
     }
 
@@ -176,6 +193,7 @@
         products[name].stock -= qty;
         products[name].logs.push("OUT: -" + qty + " (" + new Date().toLocaleString() + ")");
         input.value = "";
+        saveProducts();
         displayProducts();
     }
 
@@ -216,8 +234,8 @@
             card.style.display = name.includes(search) ? "block" : "none";
         });
     }
-	
 </script>
 
 </body>
 </html>
+
