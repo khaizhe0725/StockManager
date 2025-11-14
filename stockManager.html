@@ -116,18 +116,17 @@
 <script>
     let products = {};
 
-    // Load products from localStorage on page load
-    window.onload = function() {
-        const stored = localStorage.getItem("products");
-        if (stored) {
-            products = JSON.parse(stored);
-        }
-        displayProducts();
+    // ★ NEW: Function to save products to Local Storage
+    function saveProducts() {
+        localStorage.setItem('stockManagerProducts', JSON.stringify(products));
     }
 
-    // Save products to localStorage
-    function saveProducts() {
-        localStorage.setItem("products", JSON.stringify(products));
+    // ★ NEW: Function to load products from Local Storage
+    function loadProducts() {
+        const storedProducts = localStorage.getItem('stockManagerProducts');
+        if (storedProducts) {
+            products = JSON.parse(storedProducts);
+        }
     }
 
     function addProduct() {
@@ -148,15 +147,15 @@
         };
 
         document.getElementById("newProductName").value = "";
-        saveProducts();
         displayProducts();
+        saveProducts(); // ★ NEW: Save data after adding
     }
 
     function deleteProduct(name) {
         if (confirm("Delete product '" + name + "'?")) {
             delete products[name];
-            saveProducts();
             displayProducts();
+            saveProducts(); // ★ NEW: Save data after deleting
         }
     }
 
@@ -172,8 +171,8 @@
         products[name].stock += qty;
         products[name].logs.push("IN: +" + qty + " (" + new Date().toLocaleString() + ")");
         input.value = "";
-        saveProducts();
         displayProducts();
+        saveProducts(); // ★ NEW: Save data after stock in
     }
 
     function stockOut(name) {
@@ -193,8 +192,8 @@
         products[name].stock -= qty;
         products[name].logs.push("OUT: -" + qty + " (" + new Date().toLocaleString() + ")");
         input.value = "";
-        saveProducts();
         displayProducts();
+        saveProducts(); // ★ NEW: Save data after stock out
     }
 
     function displayProducts() {
@@ -234,8 +233,12 @@
             card.style.display = name.includes(search) ? "block" : "none";
         });
     }
+
+    // ★ NEW: Load data when the script starts
+    loadProducts();
+    displayProducts();
+	
 </script>
 
 </body>
 </html>
-
